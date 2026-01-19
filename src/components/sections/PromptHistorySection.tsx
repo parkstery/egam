@@ -16,6 +16,9 @@ export const PromptHistorySection = ({ app }: PromptHistorySectionProps) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [editingPromptId, setEditingPromptId] = useState<string | null>(null);
+  const [editingPrompt, setEditingPrompt] = useState<{ prompt: string; response: string; tags: string[] } | null>(null);
+  const [editingTagInput, setEditingTagInput] = useState('');
   const [newPrompt, setNewPrompt] = useState({
     prompt: '',
     response: '',
@@ -73,6 +76,55 @@ export const PromptHistorySection = ({ app }: PromptHistorySectionProps) => {
       ...newPrompt,
       tags: newPrompt.tags.filter((t) => t !== tag),
     });
+  };
+
+  const handleStartEdit = (prompt: Prompt) => {
+    setEditingPromptId(prompt.id);
+    setEditingPrompt({
+      prompt: prompt.prompt,
+      response: prompt.response || '',
+      tags: prompt.tags || [],
+    });
+    setEditingTagInput('');
+  };
+
+  const handleCancelEdit = () => {
+    setEditingPromptId(null);
+    setEditingPrompt(null);
+    setEditingTagInput('');
+  };
+
+  const handleSaveEdit = async (promptId: string) => {
+    if (!editingPrompt) return;
+
+    try {
+      await updatePrompt(app.id, promptId, editingPrompt);
+      setEditingPromptId(null);
+      setEditingPrompt(null);
+      setEditingTagInput('');
+    } catch (error) {
+      console.error('프롬프트 수정 실패:', error);
+      alert('프롬프트 수정에 실패했습니다.');
+    }
+  };
+
+  const handleAddEditingTag = () => {
+    if (editingTagInput.trim() && editingPrompt && !editingPrompt.tags.includes(editingTagInput.trim())) {
+      setEditingPrompt({
+        ...editingPrompt,
+        tags: [...editingPrompt.tags, editingTagInput.trim()],
+      });
+      setEditingTagInput('');
+    }
+  };
+
+  const handleRemoveEditingTag = (tag: string) => {
+    if (editingPrompt) {
+      setEditingPrompt({
+        ...editingPrompt,
+        tags: editingPrompt.tags.filter((t) => t !== tag),
+      });
+    }
   };
 
   const handleDeletePrompt = async (promptId: string) => {
@@ -219,48 +271,148 @@ export const PromptHistorySection = ({ app }: PromptHistorySectionProps) => {
                   <p className="text-sm text-gray-500 mb-1">
                     {prompt.date?.toDate?.().toLocaleString('ko-KR')}
                   </p>
-                  {prompt.tags && prompt.tags.length > 0 && (
+                  {editingPromptId === prompt.id && editingPrompt ? (
                     <div className="flex flex-wrap gap-2 mb-2">
-                      {prompt.tags.map((tag) => (
+                      {editingPrompt.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
+                          className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full flex items-center gap-1"
                         >
                           {tag}
+                          <button
+                            onClick={() => handleRemoveEditingTag(tag)}
+                            className="text-blue-600 hover:text-blue-800"
+                          >
+                            ×
+                          </button>
                         </span>
                       ))}
+                      <div className="flex gap-1">
+                        <input
+                          type="text"
+                          value={editingTagInput}
+                          onChange={(e) => setEditingTagInput(e.target.value)}
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleAddEditingTag();
+                            }
+                          }}
+                          className="px-2 py-1 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="태그 추가"
+                        />
+                        <button
+                          onClick={handleAddEditingTag}
+                          className="bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs hover:bg-gray-300"
+                        >
+                          추가
+                        </button>
+                      </div>
                     </div>
+                  ) : (
+                    prompt.tags && prompt.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mb-2">
+                        {prompt.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )
                   )}
                 </div>
-                <button
-                  onClick={() => handleDeletePrompt(prompt.id)}
-                  className="text-red-600 hover:text-red-800 text-sm"
-                >
-                  삭제
-                </button>
+                <div className="flex gap-2">
+                  {editingPromptId === prompt.id ? (
+                    <>
+                      <button
+                        onClick={() => handleSaveEdit(prompt.id)}
+                        className="text-blue-600 hover:text-blue-800 text-sm"
+                      >
+                        저장
+                      </button>
+                      <button
+                        onClick={handleCancelEdit}
+                        className="text-gray-600 hover:text-gray-800 text-sm"
+                      >
+                        취소
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => handleStartEdit(prompt)}
+                        className="text-blue-600 hover:text-blue-800 text-sm"
+                      >
+                        편집
+                      </button>
+                      <button
+                        onClick={() => handleDeletePrompt(prompt.id)}
+                        className="text-red-600 hover:text-red-800 text-sm"
+                      >
+                        삭제
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
               <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    프롬프트
-                  </label>
-                  <div className="bg-gray-50 p-3 rounded border border-gray-200">
-                    <p className="whitespace-pre-wrap text-gray-800">
-                      {prompt.prompt}
-                    </p>
-                  </div>
-                </div>
-                {prompt.response && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      응답
-                    </label>
-                    <div className="bg-gray-50 p-3 rounded border border-gray-200">
-                      <p className="whitespace-pre-wrap text-gray-800">
-                        {prompt.response}
-                      </p>
+                {editingPromptId === prompt.id && editingPrompt ? (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        프롬프트
+                      </label>
+                      <textarea
+                        value={editingPrompt.prompt}
+                        onChange={(e) =>
+                          setEditingPrompt({ ...editingPrompt, prompt: e.target.value })
+                        }
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        rows={5}
+                      />
                     </div>
-                  </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        응답
+                      </label>
+                      <textarea
+                        value={editingPrompt.response}
+                        onChange={(e) =>
+                          setEditingPrompt({ ...editingPrompt, response: e.target.value })
+                        }
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        rows={5}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        프롬프트
+                      </label>
+                      <div className="bg-gray-50 p-3 rounded border border-gray-200">
+                        <p className="whitespace-pre-wrap text-gray-800">
+                          {prompt.prompt}
+                        </p>
+                      </div>
+                    </div>
+                    {prompt.response && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          응답
+                        </label>
+                        <div className="bg-gray-50 p-3 rounded border border-gray-200">
+                          <p className="whitespace-pre-wrap text-gray-800">
+                            {prompt.response}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
                 {prompt.files && prompt.files.length > 0 && (
                   <div>
@@ -274,12 +426,7 @@ export const PromptHistorySection = ({ app }: PromptHistorySectionProps) => {
                           className="flex items-center justify-between p-2 bg-gray-50 rounded border border-gray-200"
                         >
                           <div className="flex items-center gap-2 flex-1">
-                            <a
-                              href={file.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 flex items-center gap-2 text-sm"
-                            >
+                            <span className="text-gray-800 flex items-center gap-2 text-sm">
                               <svg
                                 className="w-4 h-4"
                                 fill="none"
@@ -294,19 +441,36 @@ export const PromptHistorySection = ({ app }: PromptHistorySectionProps) => {
                                 />
                               </svg>
                               <span>{file.name}</span>
-                            </a>
+                            </span>
                             {file.size && (
                               <span className="text-xs text-gray-500">
                                 {(file.size / 1024).toFixed(2)} KB
                               </span>
                             )}
                           </div>
-                          <button
-                            onClick={() => handleDeletePromptFile(prompt.id, file)}
-                            className="text-red-600 hover:text-red-800 text-xs"
-                          >
-                            삭제
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={file.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-800 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                            >
+                              읽기
+                            </a>
+                            <a
+                              href={file.url}
+                              download={file.name}
+                              className="text-green-600 hover:text-green-800 text-xs px-2 py-1 rounded hover:bg-green-50"
+                            >
+                              다운로드
+                            </a>
+                            <button
+                              onClick={() => handleDeletePromptFile(prompt.id, file)}
+                              className="text-red-600 hover:text-red-800 text-xs"
+                            >
+                              삭제
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>

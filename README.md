@@ -81,6 +81,74 @@ npm run dev
 npm run build
 ```
 
+## Vercel 배포
+
+### 1. Vercel CLI 설치 (선택사항)
+
+```bash
+npm i -g vercel
+```
+
+### 2. Vercel에 배포
+
+#### 방법 1: Vercel 웹 대시보드 사용 (권장)
+
+1. [Vercel](https://vercel.com)에 가입/로그인
+2. "New Project" 클릭
+3. GitHub/GitLab/Bitbucket에서 저장소 연결 또는 코드 업로드
+4. 프로젝트 설정:
+   - **Framework Preset**: Vite
+   - **Root Directory**: `./` (기본값)
+   - **Build Command**: `npm run build` (자동 감지됨)
+   - **Output Directory**: `dist` (자동 감지됨)
+   - **Install Command**: `npm install` (자동 감지됨)
+5. **Environment Variables** 섹션에서 Firebase 환경 변수 추가:
+   - `VITE_FIREBASE_API_KEY`
+   - `VITE_FIREBASE_AUTH_DOMAIN`
+   - `VITE_FIREBASE_PROJECT_ID`
+   - `VITE_FIREBASE_STORAGE_BUCKET`
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+   - `VITE_FIREBASE_APP_ID`
+6. "Deploy" 클릭
+
+#### 방법 2: Vercel CLI 사용
+
+```bash
+# 프로젝트 루트에서 실행
+vercel
+
+# 프로덕션 배포
+vercel --prod
+```
+
+### 3. 환경 변수 설정
+
+Vercel 대시보드에서:
+1. 프로젝트 선택 → Settings → Environment Variables
+2. 다음 환경 변수들을 추가:
+   ```
+   VITE_FIREBASE_API_KEY=your_api_key_here
+   VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=your_project_id
+   VITE_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
+   VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+   VITE_FIREBASE_APP_ID=your_app_id
+   ```
+3. 각 환경 변수에 대해 적용할 환경 선택 (Production, Preview, Development)
+4. 저장 후 재배포
+
+### 4. 자동 배포 설정
+
+GitHub 저장소와 연결하면:
+- `main` 브랜치에 푸시할 때마다 자동으로 프로덕션 배포
+- 다른 브랜치에 푸시할 때마다 프리뷰 배포
+- Pull Request 생성 시 프리뷰 배포
+
+### 5. 커스텀 도메인 설정 (선택사항)
+
+1. Vercel 대시보드 → 프로젝트 → Settings → Domains
+2. 도메인 추가 및 DNS 설정
+
 ## 프로젝트 구조
 
 ```

@@ -23,7 +23,7 @@ const tabs: { id: TabType; label: string }[] = [
   { id: 'basic', label: '기본 정보' },
   { id: 'planning', label: '기획' },
   { id: 'reports', label: '보고서' },
-  { id: 'prompts', label: '프롬프트 히스토리' },
+  { id: 'prompts', label: '히스토리' },
   { id: 'memos', label: '메모' },
   { id: 'troubleshooting', label: '트러블슈팅' },
   { id: 'screenshots', label: '스크린샷' },

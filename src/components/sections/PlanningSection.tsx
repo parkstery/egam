@@ -114,37 +114,76 @@ export const PlanningSection = ({ app }: PlanningSectionProps) => {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-800">기획</h2>
-        {!isEditing ? (
+        {!isEditing && (
           <button
             onClick={() => setIsEditing(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
           >
             편집
           </button>
-        ) : (
-          <div className="flex gap-3">
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-            >
-              {isSaving ? '저장 중...' : '저장'}
-            </button>
-            <button
-              onClick={handleCancel}
-              className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors"
-            >
-              취소
-            </button>
-          </div>
         )}
       </div>
       {isEditing ? (
-        <MarkdownEditor
-          value={planning}
-          onChange={setPlanning}
-          placeholder="앱 기획 내용을 마크다운으로 작성하세요..."
-        />
+        <>
+          <MarkdownEditor
+            value={planning}
+            onChange={setPlanning}
+            placeholder="앱 기획 내용을 마크다운으로 작성하세요..."
+          />
+          <div className="mt-4 flex items-center gap-3">
+            <div className="flex gap-3 flex-1">
+              <button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
+                {isSaving ? '저장 중...' : '저장'}
+              </button>
+              <button
+                onClick={handleCancel}
+                className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors"
+              >
+                취소
+              </button>
+            </div>
+            <div className="w-1/4">
+              <div className="flex items-center gap-2 mb-1">
+                {uploadSuccess && (
+                  <span className="text-xs text-green-600 font-medium">
+                    파일이 업로드 되었습니다
+                  </span>
+                )}
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                onChange={handleFileSelect}
+                className="hidden"
+                id="planning-file-upload"
+              />
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={`border-2 border-dashed rounded-lg p-2 text-center transition-colors ${
+                  isDragging
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-300 bg-gray-50'
+                } ${uploading ? 'opacity-50 pointer-events-none' : ''}`}
+              >
+                <p className="text-xs text-gray-600 mb-1">
+                  파일 드래그 앤 드롭
+                </p>
+                <label
+                  htmlFor="planning-file-upload"
+                  className="text-blue-600 hover:text-blue-800 cursor-pointer text-xs font-medium"
+                >
+                  클릭
+                </label>
+              </div>
+            </div>
+          </div>
+        </>
       ) : (
         <div className="prose max-w-none border border-gray-200 rounded-lg p-4 bg-gray-50 min-h-[200px]">
           {planning ? (
@@ -154,54 +193,55 @@ export const PlanningSection = ({ app }: PlanningSectionProps) => {
           )}
         </div>
       )}
-      <div className="mt-6">
-        <div className="flex justify-between items-center mb-2">
-          <label className="block text-sm font-medium text-gray-700">
-            첨부 파일
-          </label>
-          <div className="flex items-center gap-2">
-            {uploadSuccess && (
-              <span className="text-sm text-green-600 font-medium">
-                파일이 업로드 되었습니다
-              </span>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              onChange={handleFileSelect}
-              className="hidden"
-              id="planning-file-upload"
-            />
+      {!isEditing && (
+        <div className="mt-6">
+          <div className="flex justify-between items-center mb-2">
+            <label className="block text-sm font-medium text-gray-700">
+              첨부 파일
+            </label>
+            <div className="flex items-center gap-2">
+              {uploadSuccess && (
+                <span className="text-sm text-green-600 font-medium">
+                  파일이 업로드 되었습니다
+                </span>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                onChange={handleFileSelect}
+                className="hidden"
+                id="planning-file-upload"
+              />
+              <label
+                htmlFor="planning-file-upload"
+                className={`inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer text-sm ${
+                  uploading ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+              >
+                {uploading ? '업로드 중...' : '+ 파일 업로드'}
+              </label>
+            </div>
+          </div>
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
+              isDragging
+                ? 'border-blue-500 bg-blue-50'
+                : 'border-gray-300 bg-gray-50'
+            } ${uploading ? 'opacity-50 pointer-events-none' : ''}`}
+          >
+            <p className="text-xs text-gray-600 mb-1">
+              파일을 여기에 드래그 앤 드롭하거나
+            </p>
             <label
               htmlFor="planning-file-upload"
-              className={`inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer text-sm ${
-                uploading ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
+              className="text-blue-600 hover:text-blue-800 cursor-pointer text-xs font-medium"
             >
-              {uploading ? '업로드 중...' : '+ 파일 업로드'}
+              클릭하여 파일 선택
             </label>
           </div>
-        </div>
-        <div
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
-            isDragging
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-gray-300 bg-gray-50'
-          } ${uploading ? 'opacity-50 pointer-events-none' : ''}`}
-        >
-          <p className="text-xs text-gray-600 mb-1">
-            파일을 여기에 드래그 앤 드롭하거나
-          </p>
-          <label
-            htmlFor="planning-file-upload"
-            className="text-blue-600 hover:text-blue-800 cursor-pointer text-xs font-medium"
-          >
-            클릭하여 파일 선택
-          </label>
-        </div>
         {app.planningFiles && app.planningFiles.length > 0 ? (
           <div className="space-y-2">
             {app.planningFiles.map((file) => (
@@ -210,12 +250,7 @@ export const PlanningSection = ({ app }: PlanningSectionProps) => {
                 className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
               >
                 <div className="flex items-center gap-3 flex-1">
-                  <a
-                    href={file.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-800 flex items-center gap-2"
-                  >
+                  <span className="text-gray-800 flex items-center gap-2">
                     <svg
                       className="w-5 h-5"
                       fill="none"
@@ -230,26 +265,44 @@ export const PlanningSection = ({ app }: PlanningSectionProps) => {
                       />
                     </svg>
                     <span>{file.name}</span>
-                  </a>
+                  </span>
                   {file.size && (
                     <span className="text-sm text-gray-500">
                       {(file.size / 1024).toFixed(2)} KB
                     </span>
                   )}
                 </div>
-                <button
-                  onClick={() => handleDeleteFile(file)}
-                  className="text-red-600 hover:text-red-800 text-sm"
-                >
-                  삭제
-                </button>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={file.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:text-blue-800 text-sm px-2 py-1 rounded hover:bg-blue-50"
+                  >
+                    읽기
+                  </a>
+                  <a
+                    href={file.url}
+                    download={file.name}
+                    className="text-green-600 hover:text-green-800 text-sm px-2 py-1 rounded hover:bg-green-50"
+                  >
+                    다운로드
+                  </a>
+                  <button
+                    onClick={() => handleDeleteFile(file)}
+                    className="text-red-600 hover:text-red-800 text-sm"
+                  >
+                    삭제
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         ) : (
           <p className="text-gray-500 text-sm">첨부된 파일이 없습니다.</p>
         )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -341,12 +341,7 @@ export const ReportsSection = ({ app }: ReportsSectionProps) => {
                               className="flex items-center justify-between p-2 bg-gray-50 rounded border border-gray-200"
                             >
                               <div className="flex items-center gap-2 flex-1">
-                                <a
-                                  href={file.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-blue-600 hover:text-blue-800 flex items-center gap-2 text-sm"
-                                >
+                                <span className="text-gray-800 flex items-center gap-2 text-sm">
                                   <svg
                                     className="w-4 h-4"
                                     fill="none"
@@ -361,19 +356,36 @@ export const ReportsSection = ({ app }: ReportsSectionProps) => {
                                     />
                                   </svg>
                                   <span>{file.name}</span>
-                                </a>
+                                </span>
                                 {file.size && (
                                   <span className="text-xs text-gray-500">
                                     {(file.size / 1024).toFixed(2)} KB
                                   </span>
                                 )}
                               </div>
-                              <button
-                                onClick={() => handleDeleteReportFile(report.id, file)}
-                                className="text-red-600 hover:text-red-800 text-xs"
-                              >
-                                삭제
-                              </button>
+                              <div className="flex items-center gap-2">
+                                <a
+                                  href={file.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-800 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                                >
+                                  읽기
+                                </a>
+                                <a
+                                  href={file.url}
+                                  download={file.name}
+                                  className="text-green-600 hover:text-green-800 text-xs px-2 py-1 rounded hover:bg-green-50"
+                                >
+                                  다운로드
+                                </a>
+                                <button
+                                  onClick={() => handleDeleteReportFile(report.id, file)}
+                                  className="text-red-600 hover:text-red-800 text-xs"
+                                >
+                                  삭제
+                                </button>
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -426,40 +438,79 @@ export const ReportsSection = ({ app }: ReportsSectionProps) => {
       <div className="border-t pt-8">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold text-gray-800">완료보고서</h2>
-          {!isEditingCompletion ? (
+          {!isEditingCompletion && (
             <button
               onClick={() => setIsEditingCompletion(true)}
               className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
             >
               편집
             </button>
-          ) : (
-            <div className="flex gap-3">
-              <button
-                onClick={handleSaveCompletionReport}
-                disabled={isSavingCompletion}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-              >
-                {isSavingCompletion ? '저장 중...' : '저장'}
-              </button>
-              <button
-                onClick={() => {
-                  setCompletionReport(app.completionReport || '');
-                  setIsEditingCompletion(false);
-                }}
-                className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors"
-              >
-                취소
-              </button>
-            </div>
           )}
         </div>
         {isEditingCompletion ? (
-          <MarkdownEditor
-            value={completionReport}
-            onChange={setCompletionReport}
-            placeholder="완료보고서를 마크다운으로 작성하세요..."
-          />
+          <>
+            <MarkdownEditor
+              value={completionReport}
+              onChange={setCompletionReport}
+              placeholder="완료보고서를 마크다운으로 작성하세요..."
+            />
+            <div className="mt-4 flex items-center gap-3">
+              <div className="flex gap-3 flex-1">
+                <button
+                  onClick={handleSaveCompletionReport}
+                  disabled={isSavingCompletion}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                >
+                  {isSavingCompletion ? '저장 중...' : '저장'}
+                </button>
+                <button
+                  onClick={() => {
+                    setCompletionReport(app.completionReport || '');
+                    setIsEditingCompletion(false);
+                  }}
+                  className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors"
+                >
+                  취소
+                </button>
+              </div>
+              <div className="w-1/4">
+                <div className="flex items-center gap-2 mb-1">
+                  {uploadSuccessCompletion && (
+                    <span className="text-xs text-green-600 font-medium">
+                      파일이 업로드 되었습니다
+                    </span>
+                  )}
+                </div>
+                <input
+                  ref={completionFileInputRef}
+                  type="file"
+                  onChange={handleCompletionFileSelect}
+                  className="hidden"
+                  id="completion-file-upload"
+                />
+                <div
+                  onDragOver={handleCompletionDragOver}
+                  onDragLeave={handleCompletionDragLeave}
+                  onDrop={handleCompletionDrop}
+                  className={`border-2 border-dashed rounded-lg p-2 text-center transition-colors ${
+                    isDraggingCompletion
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-300 bg-gray-50'
+                  } ${uploadingCompletion ? 'opacity-50 pointer-events-none' : ''}`}
+                >
+                  <p className="text-xs text-gray-600 mb-1">
+                    파일 드래그 앤 드롭
+                  </p>
+                  <label
+                    htmlFor="completion-file-upload"
+                    className="text-blue-600 hover:text-blue-800 cursor-pointer text-xs font-medium"
+                  >
+                    클릭
+                  </label>
+                </div>
+              </div>
+            </div>
+          </>
         ) : (
           <div className="prose max-w-none border border-gray-200 rounded-lg p-4 bg-gray-50 min-h-[200px]">
             {completionReport ? (
@@ -469,102 +520,116 @@ export const ReportsSection = ({ app }: ReportsSectionProps) => {
             )}
           </div>
         )}
-        <div className="mt-6">
-          <div className="flex justify-between items-center mb-2">
-            <label className="block text-sm font-medium text-gray-700">
-              첨부 파일
-            </label>
-            <div className="flex items-center gap-2">
-              {uploadSuccessCompletion && (
-                <span className="text-sm text-green-600 font-medium">
-                  파일이 업로드 되었습니다
-                </span>
-              )}
-              <input
-                ref={completionFileInputRef}
-                type="file"
-                onChange={handleCompletionFileSelect}
-                className="hidden"
-                id="completion-file-upload"
-              />
+        {!isEditingCompletion && (
+          <div className="mt-6">
+            <div className="flex justify-between items-center mb-2">
+              <label className="block text-sm font-medium text-gray-700">
+                첨부 파일
+              </label>
+              <div className="flex items-center gap-2">
+                {uploadSuccessCompletion && (
+                  <span className="text-sm text-green-600 font-medium">
+                    파일이 업로드 되었습니다
+                  </span>
+                )}
+                <input
+                  ref={completionFileInputRef}
+                  type="file"
+                  onChange={handleCompletionFileSelect}
+                  className="hidden"
+                  id="completion-file-upload"
+                />
+                <label
+                  htmlFor="completion-file-upload"
+                  className={`inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer text-sm ${
+                    uploadingCompletion ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  {uploadingCompletion ? '업로드 중...' : '+ 파일 업로드'}
+                </label>
+              </div>
+            </div>
+            <div
+              onDragOver={handleCompletionDragOver}
+              onDragLeave={handleCompletionDragLeave}
+              onDrop={handleCompletionDrop}
+              className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
+                isDraggingCompletion
+                  ? 'border-blue-500 bg-blue-50'
+                  : 'border-gray-300 bg-gray-50'
+              } ${uploadingCompletion ? 'opacity-50 pointer-events-none' : ''}`}
+            >
+              <p className="text-xs text-gray-600 mb-1">
+                파일을 여기에 드래그 앤 드롭하거나
+              </p>
               <label
                 htmlFor="completion-file-upload"
-                className={`inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer text-sm ${
-                  uploadingCompletion ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
+                className="text-blue-600 hover:text-blue-800 cursor-pointer text-xs font-medium"
               >
-                {uploadingCompletion ? '업로드 중...' : '+ 파일 업로드'}
+                클릭하여 파일 선택
               </label>
             </div>
-          </div>
-          <div
-            onDragOver={handleCompletionDragOver}
-            onDragLeave={handleCompletionDragLeave}
-            onDrop={handleCompletionDrop}
-            className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
-              isDraggingCompletion
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-gray-300 bg-gray-50'
-            } ${uploadingCompletion ? 'opacity-50 pointer-events-none' : ''}`}
-          >
-            <p className="text-xs text-gray-600 mb-1">
-              파일을 여기에 드래그 앤 드롭하거나
-            </p>
-            <label
-              htmlFor="completion-file-upload"
-              className="text-blue-600 hover:text-blue-800 cursor-pointer text-xs font-medium"
-            >
-              클릭하여 파일 선택
-            </label>
-          </div>
-          {app.completionReportFiles && app.completionReportFiles.length > 0 ? (
-            <div className="space-y-2">
-              {app.completionReportFiles.map((file) => (
-                <div
-                  key={file.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
-                >
-                  <div className="flex items-center gap-3 flex-1">
-                    <a
-                      href={file.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-800 flex items-center gap-2"
-                    >
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                      </svg>
-                      <span>{file.name}</span>
-                    </a>
-                    {file.size && (
-                      <span className="text-sm text-gray-500">
-                        {(file.size / 1024).toFixed(2)} KB
-                      </span>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => handleDeleteCompletionFile(file)}
-                    className="text-red-600 hover:text-red-800 text-sm"
+            {app.completionReportFiles && app.completionReportFiles.length > 0 ? (
+              <div className="space-y-2 mt-4">
+                {app.completionReportFiles.map((file) => (
+                  <div
+                    key={file.id}
+                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
                   >
-                    삭제
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 text-sm">첨부된 파일이 없습니다.</p>
-          )}
-        </div>
+                    <div className="flex items-center gap-3 flex-1">
+                      <span className="text-gray-800 flex items-center gap-2">
+                        <svg
+                          className="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          />
+                        </svg>
+                        <span>{file.name}</span>
+                      </span>
+                      {file.size && (
+                        <span className="text-sm text-gray-500">
+                          {(file.size / 1024).toFixed(2)} KB
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={file.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:text-blue-800 text-sm px-2 py-1 rounded hover:bg-blue-50"
+                      >
+                        읽기
+                      </a>
+                      <a
+                        href={file.url}
+                        download={file.name}
+                        className="text-green-600 hover:text-green-800 text-sm px-2 py-1 rounded hover:bg-green-50"
+                      >
+                        다운로드
+                      </a>
+                      <button
+                        onClick={() => handleDeleteCompletionFile(file)}
+                        className="text-red-600 hover:text-red-800 text-sm"
+                      >
+                        삭제
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500 text-sm mt-4">첨부된 파일이 없습니다.</p>
+            )}
+          </div>
+        )}
       </div>
 
       {showAddReport && (

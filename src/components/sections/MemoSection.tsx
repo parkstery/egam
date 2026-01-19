@@ -192,7 +192,7 @@ export const MemoSection = ({ app }: MemoSectionProps) => {
                       value={editingContent}
                       onChange={(e) => setEditingContent(e.target.value)}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      rows={3}
+                      rows={12}
                     />
                     <div className="flex gap-2">
                       <button
@@ -231,12 +231,7 @@ export const MemoSection = ({ app }: MemoSectionProps) => {
                           className="flex items-center justify-between p-2 bg-gray-50 rounded border border-gray-200"
                         >
                           <div className="flex items-center gap-2 flex-1">
-                            <a
-                              href={file.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 flex items-center gap-2 text-sm"
-                            >
+                            <span className="text-gray-800 flex items-center gap-2 text-sm">
                               <svg
                                 className="w-4 h-4"
                                 fill="none"
@@ -251,19 +246,36 @@ export const MemoSection = ({ app }: MemoSectionProps) => {
                                 />
                               </svg>
                               <span>{file.name}</span>
-                            </a>
+                            </span>
                             {file.size && (
                               <span className="text-xs text-gray-500">
                                 {(file.size / 1024).toFixed(2)} KB
                               </span>
                             )}
                           </div>
-                          <button
-                            onClick={() => handleDeleteMemoFile(memo.id, file)}
-                            className="text-red-600 hover:text-red-800 text-xs"
-                          >
-                            삭제
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={file.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-800 text-xs px-2 py-1 rounded hover:bg-blue-50"
+                            >
+                              읽기
+                            </a>
+                            <a
+                              href={file.url}
+                              download={file.name}
+                              className="text-green-600 hover:text-green-800 text-xs px-2 py-1 rounded hover:bg-green-50"
+                            >
+                              다운로드
+                            </a>
+                            <button
+                              onClick={() => handleDeleteMemoFile(memo.id, file)}
+                              className="text-red-600 hover:text-red-800 text-xs"
+                            >
+                              삭제
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>

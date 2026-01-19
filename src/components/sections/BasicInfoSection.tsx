@@ -305,12 +305,7 @@ export const BasicInfoSection = ({ app }: BasicInfoSectionProps) => {
                     className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
                   >
                     <div className="flex items-center gap-3 flex-1">
-                      <a
-                        href={file.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-800 flex items-center gap-2"
-                      >
+                      <span className="text-gray-800 flex items-center gap-2">
                         <svg
                           className="w-5 h-5"
                           fill="none"
@@ -325,19 +320,36 @@ export const BasicInfoSection = ({ app }: BasicInfoSectionProps) => {
                           />
                         </svg>
                         <span>{file.name}</span>
-                      </a>
+                      </span>
                       {file.size && (
                         <span className="text-sm text-gray-500">
                           {(file.size / 1024).toFixed(2)} KB
                         </span>
                       )}
                     </div>
-                    <button
-                      onClick={() => handleDeleteFile(file)}
-                      className="text-red-600 hover:text-red-800 text-sm"
-                    >
-                      삭제
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={file.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:text-blue-800 text-sm px-2 py-1 rounded hover:bg-blue-50"
+                      >
+                        읽기
+                      </a>
+                      <a
+                        href={file.url}
+                        download={file.name}
+                        className="text-green-600 hover:text-green-800 text-sm px-2 py-1 rounded hover:bg-green-50"
+                      >
+                        다운로드
+                      </a>
+                      <button
+                        onClick={() => handleDeleteFile(file)}
+                        className="text-red-600 hover:text-red-800 text-sm"
+                      >
+                        삭제
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
